@@ -47,11 +47,6 @@ def cargar_juegos(ruta: str) -> list | None:
     # Retorna la lista cargada o None si hubo error
     return resultado
 
-# guardar_juegos(ruta, lista_juegos)
-
-# Sobrescribe el CSV con el encabezado y una línea por juego.
-# Devuelve True o False según lo haya podido escribir.
-
 # se crea una funcion llamada guardar_juegos, que recibe la ruta y la lista de juegos y devuelve un booleano
 def guardar_juegos(ruta: str, lista_de_juegos: list) -> bool:
     """
@@ -317,6 +312,18 @@ def buscar_juego_por_codigo(lista_de_juegos: list, codigo: int) -> dict|None:
     return  resultado
 
 def dar_alta_juego(lista_de_juegos: list, generos_validos: list) -> dict:
+    """
+    solicita por consola los datos de un nuevo videojuego, los valida, genera un codigo unico
+    y lo agrega al catalogo actual
+
+    parametros:
+    -lista_de_juegos (list): lista de diccionarios con los juegos del catalogo
+    -generos_validos (list): lista de strings con los generos permitidos
+
+    Retorno:
+    -dict: diccionario con los datos del nuevo juego cargado
+    
+    """
     nombre = pedir_nombre(f"Ingrese el nombre del juego (entre 3 y 50 caracteres): ")
     genero = pedir_genero(f"Ingrese el genero del juego ({','.join(generos_validos)}): ", generos_validos)
     precio = pedir_precio(f"Ingrese el precio del juego (debe ser numerico con punto como separador decimal y mayor a 0)")
@@ -334,6 +341,16 @@ def dar_alta_juego(lista_de_juegos: list, generos_validos: list) -> dict:
     return biblioteca
 
 def mostrar_juegos_con_stock(lista_de_juegos: list) -> int:
+    """
+    muestra en consola en formato de tabla todos los juegos del catalogo que tienen stock mayor a cero
+
+    parametros:
+    -lista_de_juegos (list): lista de diccionarios con los juegos del catalogo
+
+    Retorno:
+    -int: cantidad de juegos con stock disponible que fueron mostrados
+    
+    """
     partidas_visibles = 0
     for i in range(len(lista_de_juegos)):
         juego = lista_de_juegos[i]
@@ -346,12 +363,34 @@ def mostrar_juegos_con_stock(lista_de_juegos: list) -> int:
     return partidas_visibles
 
 def pedir_codigo(mensaje: str) -> int:
+    """
+    solicita por consola un codigo identificador y valida que sea un numero entero de 7 digitos
+
+    parametros:
+    -mensaje (str): texto que se le muestra al usuario al pedir el codigo
+
+    Retorno:
+    -int: el codigo identificador validado convertido a entero
+    
+    """
     entrada = input(mensaje).strip()
     while es_numero_entero(entrada) == False or len(entrada) != 7:
         entrada = input("error, el codigo debe tener 7 digitos numericos. Reingrese: ").strip()
     return int(entrada) 
 
 def registrar_venta(biblioteca: dict, cantidad: int):
+    """
+    descuenta del stock del juego la cantidad vendida y suma esa cantidad a sus unidades vendidas
+    si hay stock suficiente
+
+    parametros:
+    -biblioteca (dict): diccionario con los datos del juego a vender
+    -cantidad (int): cantidad de unidades que se desean vender
+
+    Retorno:
+    -bool: True si la venta pudo registrarse, False si la cantidad es menor o igual a 0 o supera el stock
+    
+    """
     retorno = False
     if cantidad > 0 and cantidad <= biblioteca["stock"]:
         biblioteca["stock"] -= cantidad
@@ -360,6 +399,17 @@ def registrar_venta(biblioteca: dict, cantidad: int):
     return retorno
 
 def realizar_venta(lista_de_juegos: list) -> bool:
+    """
+    orquesta el proceso interactivo de venta mostrando los juegos disponibles, pidiendo el codigo
+    y la cantidad, y actualizando el catalogo si la operacion es valida
+
+    parametros:
+    -lista_de_juegos (list): lista de diccionarios con los juegos del catalogo
+
+    Retorno:
+    -bool: True si la venta se realizo con exito, False si no hubo stock o los datos ingresados no fueron validos
+    
+    """
     venta_exitosa = False
     if mostrar_juegos_con_stock(lista_de_juegos) == 0:
         print("No hay juegos con stock disponible.")
@@ -377,6 +427,17 @@ def realizar_venta(lista_de_juegos: list) -> bool:
     return venta_exitosa
 
 def buscar_juego_mas_vendido(lista_de_juegos: list) -> dict | None:
+    """
+    recorre el catalogo y busca el juego que registra la mayor cantidad de unidades vendidas
+
+    parametros:
+    -lista_de_juegos (list): lista de diccionarios con los juegos del catalogo
+
+    Retorno:
+    -dict: diccionario del juego con mayor cantidad de unidades vendidas
+    -None: si la lista de juegos esta vacia
+    
+    """
     retorno = None
     for i in range(len(lista_de_juegos)):
         if i == 0 or lista_de_juegos[i]["unidades_vendidas"] > retorno["unidades_vendidas"]:
@@ -384,6 +445,17 @@ def buscar_juego_mas_vendido(lista_de_juegos: list) -> dict | None:
     return retorno
 
 def sumar_unidades_por_genero(lista_de_juegos: list, generos_validos: list) -> list:
+    """
+    calcula el total de unidades vendidas acumuladas por cada genero valido del catalogo
+
+    parametros:
+    -lista_de_juegos (list): lista de diccionarios con los juegos del catalogo
+    -generos_validos (list): lista de strings con los generos a contabilizar
+
+    Retorno:
+    -list: lista de enteros con las unidades vendidas totales en el mismo orden que generos_validos
+    
+    """
     unidades = [0] * len(generos_validos) 
     for i in range(len(lista_de_juegos)):
         for j in range(len(generos_validos)):
@@ -392,6 +464,18 @@ def sumar_unidades_por_genero(lista_de_juegos: list, generos_validos: list) -> l
     return unidades
 
 def buscar_genero_mas_vendido(lista_de_juegos: list, generos_validos: list) -> tuple | None:
+    """
+    determina cual es el genero con mayor cantidad de unidades vendidas en el catalogo
+
+    parametros:
+    -lista_de_juegos (list): lista de diccionarios con los juegos del catalogo
+    -generos_validos (list): lista de strings con los generos validos
+
+    Retorno:
+    -tuple: par con el nombre del genero mas vendido y su total de unidades vendidas
+    -None: si no hay generos validos o si ningun genero tiene ventas registradas
+    
+    """
     retorno = None
     unidades = sumar_unidades_por_genero(lista_de_juegos,generos_validos)
     indice_mayor = 0
@@ -402,9 +486,17 @@ def buscar_genero_mas_vendido(lista_de_juegos: list, generos_validos: list) -> t
         retorno = (generos_validos[indice_mayor], unidades[indice_mayor])
     return retorno
 
-def calcular_valor_inventario(lista_de_juegos: list) -> float: #es un int o float ? buueno segui con la funcion y fijate
-    """"""""
+def calcular_valor_inventario(lista_de_juegos: list) -> float: 
+    """
+    calcula el valor monetario total del inventario multiplicando el stock por el precio de cada juego
+
+    parametros:
+    -lista_de_juegos (list): lista de diccionarios con los juegos del catalogo
+
+    Retorno:
+    -float: suma total del valor del inventario disponible
     
+    """
     valor_inventario = 0
    
     for i in range(len(lista_de_juegos)):
@@ -412,7 +504,16 @@ def calcular_valor_inventario(lista_de_juegos: list) -> float: #es un int o floa
     return valor_inventario
 
 def calcular_porcentaje_sin_stock(lista_de_juegos: list) -> float:
-    """"""
+    """
+    calcula el porcentaje de juegos del catalogo que actualmente tienen stock igual a cero
+
+    parametros:
+    -lista_de_juegos (list): lista de diccionarios con los juegos del catalogo
+
+    Retorno:
+    -float: porcentaje de juegos sin stock sobre el total del catalogo (0.0 si la lista esta vacia)
+    
+    """
     retorno = 0.0 #Si la lista está vacía o ningún juego está sin stock, este es el valor que quedará listo para devolver.
     contador_sin_stock = 0#para llevar la cuenta de cuántos juegos tienen stock igual a 0
    
@@ -424,7 +525,17 @@ def calcular_porcentaje_sin_stock(lista_de_juegos: list) -> float:
     return retorno 
 
 def calcular_promedios_precio_por_genero(lista_de_juegos: list, generos_validos: list) ->list:
-    """"""
+    """
+    calcula el precio promedio de los videojuegos pertenecientes a cada genero valido
+
+    parametros:
+    -lista_de_juegos (list): lista de diccionarios con los juegos del catalogo
+    -generos_validos (list): lista de strings con los generos validos
+
+    Retorno:
+    -list: lista paralela a generos_validos con el promedio de precio (float) o None si no hay juegos de ese genero
+    
+    """
     acumuladores_precio= [0] * len(generos_validos)
     contadores_juegos = [0] * len(generos_validos)
     promedios = [None] * len(generos_validos)
